@@ -51,6 +51,8 @@ class PrePurchaseNavigationListener(
   ) {
   }
 
+  // The SDK only calls this once the web view has no history left to go back through.
   override fun onPrePurchaseBackPressed() {
+    closeScreen.invoke()
   }
 }
