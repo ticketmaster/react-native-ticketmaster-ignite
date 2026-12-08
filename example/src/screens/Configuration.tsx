@@ -118,6 +118,7 @@ const Configuration = ({ navigation }: ConfigurationProps) => {
         />
       </ScrollView>
       <Pressable
+        testID="configuration-done"
         style={({ pressed }) => [
           {
             ...styles.button,

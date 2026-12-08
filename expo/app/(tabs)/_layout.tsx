@@ -49,6 +49,7 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Ignite',
+          tabBarButtonTestID: 'tab-home',
           tabBarIcon: ({ color }) => <TabBarIcon name="fire" color={color} />,
           headerLeft: () => <BackButton text="Back" />,
         }}
@@ -57,6 +58,7 @@ export default function TabLayout() {
         name="tickets"
         options={{
           title: 'Tickets',
+          tabBarButtonTestID: 'tab-tickets-sdk',
           tabBarIcon: ({ color }) => <TabBarIcon name="ticket" color={color} />,
         }}
       />
@@ -65,6 +67,7 @@ export default function TabLayout() {
         options={{
           title: 'Secure Entry',
           headerShown: true,
+          tabBarButtonTestID: 'tab-secure-entry',
           tabBarIcon: ({ color }) => <TabBarIcon name="ticket" color={color} />,
         }}
       />

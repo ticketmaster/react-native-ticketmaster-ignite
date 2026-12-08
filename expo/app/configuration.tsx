@@ -111,6 +111,7 @@ export default function ConfigurationScreen() {
         />
       </ScrollView>
       <Pressable
+        testID="configuration-done"
         style={({ pressed }) => [
           {
             ...styles.button,

@@ -31,6 +31,7 @@ const SectionTextInput = ({
       <Text style={styles.textInputTitle}>{title}:</Text>
       <View style={styles.textInputWrapper}>
         <TextInput
+          testID={`input-${title}`}
           value={value}
           onChangeText={onChangeText}
           defaultValue={defaultValue}

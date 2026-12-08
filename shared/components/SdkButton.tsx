@@ -5,6 +5,8 @@ import ChevronRight from '../assets/svg/ChevronRight';
 export type SdkItemProps = {
   onPress: () => void;
   title: string;
+  // Stable selector for UI automation, for items whose title is dynamic (e.g. `Get isLoggedIn: ${isLoggedIn}`)
+  testID?: string;
   first?: boolean;
   last?: boolean;
 };
@@ -13,6 +15,7 @@ const SdkButton = ({ item }: { item: SdkItemProps }): React.ReactElement => {
   return (
     <>
       <Pressable
+        testID={item.testID ?? item.title}
         onPress={() => item.onPress && item.onPress()}
         style={({ pressed }) => [
           styles.item,

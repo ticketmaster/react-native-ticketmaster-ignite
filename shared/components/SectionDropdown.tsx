@@ -41,7 +41,11 @@ const SectionDropdown = ({
       ]}
     >
       <Text style={styles.dropdownTitle}>{title}:</Text>
-      <TouchableOpacity style={styles.button} onPress={toggleDropdown}>
+      <TouchableOpacity
+        testID={`dropdown-${title}`}
+        style={styles.button}
+        onPress={toggleDropdown}
+      >
         <Text style={styles.buttonText}>
           {selectedValue || defaultValue || 'Select an option'}
         </Text>
@@ -52,6 +56,7 @@ const SectionDropdown = ({
             {data.map((item, index) => (
               <TouchableOpacity
                 key={index}
+                testID={`dropdown-${title}-${item}`}
                 style={styles.option}
                 onPress={() => handleSelect(item)}
               >
