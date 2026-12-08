@@ -1519,5 +1519,560 @@ describe('IgniteProvider', () => {
         });
       });
     });
+
+    describe('logoutAll', () => {
+      it('calls the logoutAll method on NativeAccountsSdk', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ logoutAll }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await logoutAll();
+                  }}
+                  testID="logout-all-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const logoutAllButton = getByTestId('logout-all-button');
+
+        await act(async () => {
+          logoutAllButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.logoutAll).toHaveBeenCalled();
+      });
+
+      it('when skipUpdate is not passed - refreshes the state', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ logoutAll }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await logoutAll();
+                  }}
+                  testID="logout-all-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const logoutAllButton = getByTestId('logout-all-button');
+
+        await act(async () => {
+          logoutAllButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.logoutAll).toHaveBeenCalled();
+        expect(mockNativeAccountsSdk.getMemberInfo).toHaveBeenCalled();
+        expect(mockNativeAccountsSdk.isLoggedIn).toHaveBeenCalled();
+      });
+
+      it('when skipUpdate is false - refreshes the state', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ logoutAll }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await logoutAll({ skipUpdate: false });
+                  }}
+                  testID="logout-all-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const logoutAllButton = getByTestId('logout-all-button');
+
+        await act(async () => {
+          logoutAllButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.logoutAll).toHaveBeenCalled();
+        expect(mockNativeAccountsSdk.getMemberInfo).toHaveBeenCalled();
+        expect(mockNativeAccountsSdk.isLoggedIn).toHaveBeenCalled();
+      });
+
+      it('when skipUpdate is true - does not refresh the state', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ logoutAll }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await logoutAll({ skipUpdate: true });
+                  }}
+                  testID="logout-all-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const logoutAllButton = getByTestId('logout-all-button');
+
+        await act(async () => {
+          logoutAllButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.logoutAll).toHaveBeenCalled();
+        expect(mockNativeAccountsSdk.getMemberInfo).not.toHaveBeenCalled();
+        expect(mockNativeAccountsSdk.isLoggedIn).not.toHaveBeenCalled();
+      });
+    });
+
+    describe('getSportXrData', () => {
+      it('returns the SportXr data', async () => {
+        const sportXrData = {
+          sportXRcookieName: 'some-cookie',
+          sportXRTeamDomain: 'some-domain',
+        };
+        let data: any;
+
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ getSportXrData }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    data = await getSportXrData();
+                  }}
+                  testID="sportxr-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        mockNativeAccountsSdk.getSportXRData.mockResolvedValue(sportXrData);
+
+        const sportXrButton = getByTestId('sportxr-button');
+
+        await act(async () => {
+          sportXrButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.getSportXRData).toHaveBeenCalled();
+        expect(data).toEqual(sportXrData);
+      });
+
+      it('propagates errors from NativeAccountsSdk', async () => {
+        let caughtError: Error | undefined;
+
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ getSportXrData }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    try {
+                      await getSportXrData();
+                    } catch (e) {
+                      caughtError = e as Error;
+                    }
+                  }}
+                  testID="sportxr-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        mockNativeAccountsSdk.getSportXRData.mockRejectedValue(
+          new Error('SportXR data error')
+        );
+
+        const sportXrButton = getByTestId('sportxr-button');
+
+        await act(async () => {
+          sportXrButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.getSportXRData).toHaveBeenCalled();
+        expect(caughtError?.message).toEqual('SportXR data error');
+      });
+    });
+
+    describe('isLoggingIn', () => {
+      it('is true while login is pending and false after it resolves', async () => {
+        let observedIsLoggingIn: boolean | undefined;
+        let resolveLogin:
+          | ((result: { accessToken?: string }) => void)
+          | undefined;
+
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ login, isLoggingIn }) => {
+                observedIsLoggingIn = isLoggingIn;
+                return (
+                  <button
+                    // @ts-ignore
+                    onPress={() => {
+                      login().catch(() => {});
+                    }}
+                    testID="login-button"
+                  />
+                );
+              }}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        mockNativeAccountsSdk.login.mockImplementation(
+          () =>
+            new Promise<{ accessToken?: string }>((resolve) => {
+              resolveLogin = resolve;
+            })
+        );
+
+        expect(observedIsLoggingIn).toEqual(false);
+
+        const loginButton = getByTestId('login-button');
+
+        await act(async () => {
+          loginButton.props.onPress();
+        });
+
+        expect(observedIsLoggingIn).toEqual(true);
+
+        await act(async () => {
+          resolveLogin?.({ accessToken: '123' });
+        });
+
+        expect(observedIsLoggingIn).toEqual(false);
+      });
+
+      it('is set back to false when login rejects', async () => {
+        let observedIsLoggingIn: boolean | undefined;
+        let rejectLogin: ((error: Error) => void) | undefined;
+
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ login, isLoggingIn }) => {
+                observedIsLoggingIn = isLoggingIn;
+                return (
+                  <button
+                    // @ts-ignore
+                    onPress={() => {
+                      login().catch(() => {});
+                    }}
+                    testID="login-button"
+                  />
+                );
+              }}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        mockNativeAccountsSdk.login.mockImplementation(
+          () =>
+            new Promise<{ accessToken?: string }>((_resolve, reject) => {
+              rejectLogin = reject;
+            })
+        );
+
+        const loginButton = getByTestId('login-button');
+
+        await act(async () => {
+          loginButton.props.onPress();
+        });
+
+        expect(observedIsLoggingIn).toEqual(true);
+
+        await act(async () => {
+          rejectLogin?.(new Error('Login cancelled'));
+        });
+
+        expect(observedIsLoggingIn).toEqual(false);
+      });
+
+      it('is not set to true when skipUpdate is true', async () => {
+        let observedIsLoggingIn: boolean | undefined;
+        let resolveLogin:
+          | ((result: { accessToken?: string }) => void)
+          | undefined;
+
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ login, isLoggingIn }) => {
+                observedIsLoggingIn = isLoggingIn;
+                return (
+                  <button
+                    // @ts-ignore
+                    onPress={() => {
+                      login({ skipUpdate: true }).catch(() => {});
+                    }}
+                    testID="login-button"
+                  />
+                );
+              }}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        mockNativeAccountsSdk.login.mockImplementation(
+          () =>
+            new Promise<{ accessToken?: string }>((resolve) => {
+              resolveLogin = resolve;
+            })
+        );
+
+        const loginButton = getByTestId('login-button');
+
+        await act(async () => {
+          loginButton.props.onPress();
+        });
+
+        expect(observedIsLoggingIn).toEqual(false);
+
+        await act(async () => {
+          resolveLogin?.({ accessToken: '123' });
+        });
+
+        expect(observedIsLoggingIn).toEqual(false);
+      });
+    });
+
+    describe('refreshConfiguration', () => {
+      it('rewrites the provided config values via NativeConfig', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ refreshConfiguration }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await refreshConfiguration({
+                      apiKey: 'BBB',
+                      clientName: 'OtherName',
+                      primaryColor: '#00FF00',
+                      environment: 'Staging',
+                      region: 'UK',
+                      marketDomain: 'UK',
+                      eventHeaderType: 'EVENT_INFO',
+                      skipAutoLogin: true,
+                    });
+                  }}
+                  testID="refresh-config-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const refreshConfigButton = getByTestId('refresh-config-button');
+
+        await act(async () => {
+          refreshConfigButton.props.onPress();
+        });
+
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith(
+          'apiKey',
+          'BBB'
+        );
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith(
+          'clientName',
+          'OtherName'
+        );
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith(
+          'primaryColor',
+          '#00FF00'
+        );
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith(
+          'environment',
+          'Staging'
+        );
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith('region', 'UK');
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith(
+          'marketDomain',
+          'UK'
+        );
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith(
+          'eventHeaderType',
+          'EVENT_INFO'
+        );
+      });
+
+      it('only writes the apiKey when no other config values are provided', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ refreshConfiguration }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await refreshConfiguration({
+                      apiKey: 'BBB',
+                      skipAutoLogin: true,
+                    });
+                  }}
+                  testID="refresh-config-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const refreshConfigButton = getByTestId('refresh-config-button');
+
+        await act(async () => {
+          refreshConfigButton.props.onPress();
+        });
+
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledTimes(1);
+        expect(mockNativeConfig.setConfig).toHaveBeenCalledWith(
+          'apiKey',
+          'BBB'
+        );
+      });
+
+      it('does not write the environment when an unsupported environment is provided', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ refreshConfiguration }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await refreshConfiguration({
+                      apiKey: 'BBB',
+                      environment: 'Development',
+                      skipAutoLogin: true,
+                    });
+                  }}
+                  testID="refresh-config-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const refreshConfigButton = getByTestId('refresh-config-button');
+
+        await act(async () => {
+          refreshConfigButton.props.onPress();
+        });
+
+        expect(mockNativeConfig.setConfig).not.toHaveBeenCalledWith(
+          'environment',
+          'Development'
+        );
+      });
+
+      it('configures the Accounts SDK again', async () => {
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ refreshConfiguration }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await refreshConfiguration({
+                      apiKey: 'BBB',
+                      skipAutoLogin: true,
+                    });
+                  }}
+                  testID="refresh-config-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const refreshConfigButton = getByTestId('refresh-config-button');
+
+        await act(async () => {
+          refreshConfigButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.configureAccountsSDK).toHaveBeenCalled();
+      });
+
+      it('automatically logs in by default and calls the success callbacks', async () => {
+        const onSuccess = jest.fn();
+        const onLoginSuccess = jest.fn();
+
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ refreshConfiguration }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await refreshConfiguration({
+                      apiKey: 'BBB',
+                      onSuccess,
+                      onLoginSuccess,
+                    });
+                  }}
+                  testID="refresh-config-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        mockNativeAccountsSdk.login.mockResolvedValue({ accessToken: '123' });
+
+        const refreshConfigButton = getByTestId('refresh-config-button');
+
+        await act(async () => {
+          refreshConfigButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.login).toHaveBeenCalled();
+        expect(onSuccess).toHaveBeenCalled();
+        expect(onLoginSuccess).toHaveBeenCalled();
+      });
+
+      it('skips the automatic login when skipAutoLogin is true', async () => {
+        const onSuccess = jest.fn();
+
+        const { getByTestId } = await renderAndFlush(
+          <Wrapper>
+            <IgniteContext.Consumer>
+              {({ refreshConfiguration }) => (
+                <button
+                  // @ts-ignore
+                  onPress={async () => {
+                    await refreshConfiguration({
+                      apiKey: 'BBB',
+                      skipAutoLogin: true,
+                      onSuccess,
+                    });
+                  }}
+                  testID="refresh-config-button"
+                />
+              )}
+            </IgniteContext.Consumer>
+          </Wrapper>
+        );
+
+        const refreshConfigButton = getByTestId('refresh-config-button');
+
+        await act(async () => {
+          refreshConfigButton.props.onPress();
+        });
+
+        expect(mockNativeAccountsSdk.login).not.toHaveBeenCalled();
+        expect(onSuccess).toHaveBeenCalled();
+      });
+    });
   });
 });

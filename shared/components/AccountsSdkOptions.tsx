@@ -77,6 +77,7 @@ const AccountsSdkOptions = (): React.ReactElement => {
     },
     {
       title: `Get isLoggedIn: ${isLoggedIn}`,
+      testID: 'Get isLoggedIn',
       platforms: ['ios', 'android'],
       onPress: () => onGetIsLoggedIn(),
     },

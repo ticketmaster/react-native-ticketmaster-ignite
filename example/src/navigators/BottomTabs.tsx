@@ -44,6 +44,7 @@ const BottomTabs = () => {
         component={Home}
         options={{
           tabBarLabel: 'Home',
+          tabBarButtonTestID: 'tab-home',
           tabBarIcon: ({ focused }) => (
             <HomeIcon fill={focused ? primaryColor : 'grey'} />
           ),
@@ -57,6 +58,7 @@ const BottomTabs = () => {
           headerTitle: 'Tickets SDK',
           headerShadowVisible: false,
           tabBarLabel: 'Tickets SDK',
+          tabBarButtonTestID: 'tab-tickets-sdk',
           tabBarIcon: ({ focused }) => (
             <MyEventsIcon fill={focused ? primaryColor : 'grey'} />
           ),
@@ -69,6 +71,7 @@ const BottomTabs = () => {
           headerTitle: 'Secure Entry SDK',
           headerShadowVisible: false,
           tabBarLabel: 'Secure Entry',
+          tabBarButtonTestID: 'tab-secure-entry',
           tabBarIcon: ({ focused }) => (
             <MyEventsIcon fill={focused ? primaryColor : 'grey'} />
           ),
